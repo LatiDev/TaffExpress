@@ -1,11 +1,12 @@
 # n8n deployment
 
-n8n 3.7.6 and a FastAPI service, one folder per module:
+n8n 3.7.6, a FastAPI service and a PostgreSQL database, one folder per module:
 
 | Path | Content |
 | --- | --- |
 | `n8n/` | n8n services, workflows and import script |
 | `api/` | FastAPI service |
+| `postgres/` | PostgreSQL database and its schema |
 | `common.yaml` | Settings shared by all services |
 | `compose.yaml` | Includes the modules |
 
@@ -24,10 +25,19 @@ Open http://localhost:5679, create your account, then create the Gmail and OpenA
 | `BIND_ADDRESS` | `127.0.0.1` for this machine only, `0.0.0.0` for the network |
 | `N8N_PORT` | Published n8n port |
 | `API_PORT` | Published API port |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database name and credentials, `helicotaffo` by default |
+| `POSTGRES_PORT` | Database port, published on this machine only |
 
 ## API
 
 FastAPI app in `api/`, served on http://localhost:8000 (docs at `/docs`). From n8n workflows, call it at `http://api:8000`.
+
+| Endpoint | Result |
+| --- | --- |
+| `POST /resumes` | PDF built from `api/assets/resume.json` |
+| `POST /resumes/custom` | PDF built from the JSON body |
+
+Both need `resume.tex` and `photo-resume.jpg` in `api/assets/`, plus `resume.json` for the first one.
 
 Add a dependency, then rebuild:
 
@@ -35,6 +45,12 @@ Add a dependency, then rebuild:
 poetry -C api add <package>
 docker compose up -d --build --wait
 ```
+
+## Database
+
+PostgreSQL is served on `localhost:5433`, and at `postgres:5432` for the other services.
+
+`postgres/db.sql` creates the tables on the first start only. The name and credentials are also set on the first start only.
 
 ## Workflows
 

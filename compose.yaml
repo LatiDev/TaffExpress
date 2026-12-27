@@ -3,3 +3,4 @@ name: n8n-deploy
 include:
   - api/compose.yaml
   - n8n/compose.yaml
+  - postgres/compose.yaml
