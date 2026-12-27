@@ -1,0 +1,678 @@
+{
+  "updatedAt": "2026-12-26T20:24:45.878Z",
+  "createdAt": "2026-12-25T13:38:06.329Z",
+  "id": "JffWUKMuedXumpPy",
+  "name": "EmailReceptionProcessing",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        720
+      ],
+      "id": "b58c2ec1-d0e0-4004-8e8a-4cb90a32ed20",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        912
+      ],
+      "id": "9172985d-aee5-4999-a49c-7c61ac741f84",
+      "name": "Get many threads",
+      "webhookId": "656672f0-8285-4b30-b7f1-657d74f3cd82"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "get",
+        "threadId": "={{ $json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        912
+      ],
+      "id": "50bd27f1-9b65-420d-bbfb-5a46905837e1",
+      "name": "Get a thread",
+      "webhookId": "078dff3b-d129-4139-b9c4-364fab3c11e9"
+    },
+    {
+      "parameters": {
+        "jsCode": "function sortMessagesAscending(messages) {\n  return messages.sort((a, b) => Number(a.internalDate) - Number(b.internalDate))\n}\n\nfunction extractMessage(message) {\n  return {\n    id: message.id,\n    threadId: message.threadId,\n    message: message.snippet,\n    date: message.internalDate,\n    from: message.From,\n    to: message.To,\n    subject: message.Subject,\n  }\n}\n\nfunction extractMessages(messages) {\n  return messages.map(message => extractMessage(message))\n}\n\nconst output = []\n\nfor (const thread of $input.all()) {\n  const sorted = sortMessagesAscending(thread.json.messages)\n  const simplified = extractMessages(sorted)\n\n  const first = simplified[0]\n  const last = simplified[simplified.length - 1]\n\n  const isByMe = first.from == \"benjaminlatignies@gmail.com\"\n  const responseNeeded = last.to == \"benjaminlatignies@gmail.com\"\n\n  if (responseNeeded) {\n    output.push({ json : last }) \n  }\n}\n\nreturn output"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        912
+      ],
+      "id": "2cc5dfc2-40b9-476a-99cf-67373ede7b96",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "authentication": "openAiApi",
+        "model": {
+          "__rl": true,
+          "value": "Qwen/Qwen4-35B-A3B",
+          "mode": "id"
+        },
+        "apiFormat": "responses",
+        "extraBody": "=",
+        "sendContextHeaders": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+      "typeVersion": 1,
+      "position": [
+        848,
+        1376
+      ],
+      "id": "885ef6ed-5d46-47cb-bd26-e7db8825d171",
+      "name": "Qwen"
+    },
+    {
+      "parameters": {
+        "inputText": "=From : {{ $json.from }}\nMessage: {{ $json.message }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "USELESS",
+              "description": "is this message an automatic response or no-reply email ?"
+            },
+            {
+              "category": "APPLICATION",
+              "description": "is this message a response from my job application ?"
+            },
+            {
+              "category": "ADVICE",
+              "description": "is this message an advice for my job application ?"
+            },
+            {
+              "category": "OTHER",
+              "description": "is this another type of message ?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        880
+      ],
+      "id": "c4e0f7b1-554a-46ed-864f-b4d3a4ebd118",
+      "name": "EMAIL TYPE"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.message }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "NEGATIVE",
+              "description": "Is this message about a negative response to my application ?"
+            },
+            {
+              "category": "POSITIVE",
+              "description": "Is this message about a positive response to my application ?"
+            },
+            {
+              "category": "NEUTRAL",
+              "description": "Is this message neutral for response to my application ?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        880
+      ],
+      "id": "23008fc5-167a-4e26-bd3a-f2fb2e612e77",
+      "name": "APPLICATION TYPE"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=De: {{ $json.from }} \nSujet : {{ $json.subject }} \nMessage : {{ $json.message }}\n\nCe mail refuse ma candidature à un travail.\nTu dois écrit une réponse sans le destinataire, ni le sujet, uniquement le corps, avec un vocabulaire simple, de facon polie et tres court avec le vouvaimant.\n\nSi la personne n'explique pas son refus alors demande lui pourquoi, des précisions. Dit que ca pourrait t'aider pour tes future canditatures.\n\nTa réponse sera directement envoyée à l'utilisateur final. Elle sera vérifiée pas par un humain. C'est une réponse stricte.\n\nTa réponse n'est pas une template.\nLes retours à la ligne sont uniquement lors de nouveau paragraphe. Les paragraphes sont mis quand tu as finis d'exprimer un groupe d'idée.",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1840,
+        864
+      ],
+      "id": "cc50494d-2ba8-4ef6-854d-737885fdebf2",
+      "name": "APPLICATION RESPONSE"
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1328,
+        704
+      ],
+      "id": "a2127838-c2c2-40e4-8924-f3ec099d97d8",
+      "name": "Mark a message as read",
+      "webhookId": "7fb86d79-fbf7-49b2-ad10-f2c6d8ba7e1e"
+    },
+    {
+      "parameters": {
+        "sendTo": "bl@dtd.be",
+        "subject": "Candidature Positive",
+        "emailType": "text",
+        "message": "=Mail automatique, n8n à détecter une candidature positive. La voici:\n\nSujet : {{ $json.subject }}  \nMessage : {{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1792,
+        688
+      ],
+      "id": "05e4cbb6-38af-4831-91a8-27675a890dee",
+      "name": "Send a message",
+      "webhookId": "8aa9341d-ae7c-47f2-9b37-d081bd95f7a2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        2160,
+        1088
+      ],
+      "id": "40ed4a1b-ac58-4113-a8fe-83626662c842",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractEmail(email) {\n  return {\n    id: email.id,\n    threadId: email.threadId,\n    response: email.text\n  }\n}\n\nreturn $input.all().map(item => extractEmail(item.json));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        1088
+      ],
+      "id": "12ca8622-3751-4706-bbf2-a8d4dc7c56b0",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        2624,
+        1088
+      ],
+      "id": "4caf4dc2-39b0-4e5b-95a0-2c8028e5ac36",
+      "name": "Mark a message as read1",
+      "webhookId": "ab317d26-46a5-4137-a1b2-7721925cbc60"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "reply",
+        "threadId": "={{ $json.threadId }}",
+        "messageId": "={{ $json.id }}",
+        "message": "={{ $json.response }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        2624,
+        1280
+      ],
+      "id": "279bde74-a384-4c03-9181-aa13be830c71",
+      "name": "Reply to a message",
+      "webhookId": "9c688a97-94b7-4c17-9b3d-9ee2fe59ffe7"
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1712,
+        1056
+      ],
+      "id": "f70bc865-7037-4faf-8093-7cf978f5952b",
+      "name": "Mark a message as read2",
+      "webhookId": "ed6ea787-ea42-4e69-900f-53c80d7f33cd"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1536,
+        1168
+      ],
+      "id": "85a0af30-2c81-4645-8e35-932eba49769d",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=De: {{ $json.from }} \nSujet : {{ $json.subject }} \nMessage : {{ $json.message }}\n\nCe message me conseil. Remercie le de son conseil!\n\nTa réponse sera directement envoyée à l'utilisateur final. Elle sera vérifiée pas par un humain. C'est une réponse stricte.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1184,
+        1136
+      ],
+      "id": "949960a5-25c6-420d-a826-eb32240ad852",
+      "name": "ADVICE RESPONSE"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractEmail(email) {\n  return {\n    id: email.id,\n    threadId: email.threadId,\n    response: email.text\n  }\n}\n\nreturn $input.all().map(item => extractEmail(item.json));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        1248
+      ],
+      "id": "8f62e381-6bd4-481f-9c8b-97941cd4c108",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1968,
+        1248
+      ],
+      "id": "a8855aa0-7735-4292-bb85-fe8bfafcb5ae",
+      "name": "Mark a message as read3",
+      "webhookId": "4efa31f1-ff7d-4cea-938b-1d13324ebbf1"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "reply",
+        "threadId": "={{ $json.threadId }}",
+        "messageId": "={{ $json.id }}",
+        "message": "={{ $json.response }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1968,
+        1472
+      ],
+      "id": "5d9bbbc6-e99e-47f1-bc69-dbd5f72acb97",
+      "name": "Reply to a message1",
+      "webhookId": "526ba696-0812-4f77-8fbe-b1cfb0f79216"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "hour": 8
+            }
+          ]
+        },
+        "maxResults": 50,
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        912
+      ],
+      "id": "00d3cc22-028b-4823-a274-16eaf878c514",
+      "name": "Gmail Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "limit": 500,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        720
+      ],
+      "id": "becdfc3d-1f99-47a5-8089-3a83d8a1bd0a",
+      "name": "Get many threads1",
+      "webhookId": "3625a85c-f5b5-4178-8b46-02d8063107f7"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get many threads1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many threads": {
+      "main": [
+        [
+          {
+            "node": "Get a thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a thread": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "EMAIL TYPE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "EMAIL TYPE",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "APPLICATION RESPONSE",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "APPLICATION TYPE",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "ADVICE RESPONSE",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EMAIL TYPE": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "APPLICATION TYPE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ADVICE RESPONSE",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark a message as read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "APPLICATION TYPE": {
+      "main": [
+        [
+          {
+            "node": "APPLICATION RESPONSE",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark a message as read2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "APPLICATION RESPONSE": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ADVICE RESPONSE": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Mark a message as read3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reply to a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark a message as read3": {
+      "main": [
+        []
+      ]
+    },
+    "Mark a message as read1": {
+      "main": [
+        []
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many threads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many threads1": {
+      "main": [
+        [
+          {
+            "node": "Get a thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {
+          "message": "Hello ?",
+          "gmail-test": "Can u read email from my gmail inbox ?",
+          "gmail-complex": "Can get all last threads message that i proposed a job offer and got refused"
+        }
+      }
+    ]
+  },
+  "versionId": "ba9c180a-4eb5-404e-9565-9f61c7ccba3c",
+  "activeVersionId": "ba9c180a-4eb5-404e-9565-9f61c7ccba3c",
+  "versionCounter": 1454,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": "Version ba9c180a",
+    "description": ""
+  }
+}
