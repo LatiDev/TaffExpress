@@ -1,1 +1,3 @@
-"Make the code, simple, readable, maintanable, reusable, robust\ntype every parameter\n don't comment at all" 
+Make the code, simple, readable, maintanable, reusable, robust
+Type every parameter
+Don't comment at all
