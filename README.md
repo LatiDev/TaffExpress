@@ -5,7 +5,7 @@ n8n 3.7.6 with the workflows from `workflows/`.
 ## Run
 
 ```sh
-docker compose up -d --wait
+docker compose up -d --build --wait
 ```
 
 Open http://localhost:5679, create your account, then create the Gmail and OpenAI credentials and select them in the workflow nodes.
@@ -15,7 +15,19 @@ Open http://localhost:5679, create your account, then create the Gmail and OpenA
 | Variable | Purpose |
 | --- | --- |
 | `BIND_ADDRESS` | `127.0.0.1` for this machine only, `0.0.0.0` for the network |
-| `N8N_PORT` | Published port |
+| `N8N_PORT` | Published n8n port |
+| `API_PORT` | Published API port |
+
+## API
+
+FastAPI app in `api/`, served on http://localhost:8000 (docs at `/docs`). From n8n workflows, call it at `http://api:8000`.
+
+Add a dependency, then rebuild:
+
+```sh
+poetry -C api add <package>
+docker compose up -d --build --wait
+```
 
 ## Workflows
 

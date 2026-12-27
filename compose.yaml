@@ -6,13 +6,25 @@ x-n8n: &n8n
     GENERIC_TIMEZONE: Europe/Paris
     TZ: Europe/Paris
     N8N_SECURE_COOKIE: "false"
-  logging:
+  logging: &logging
     driver: json-file
     options:
       max-size: 10m
       max-file: "3"
 
 services:
+  api:
+    build: ./api
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
   import:
     <<: *n8n
     restart: "no"
