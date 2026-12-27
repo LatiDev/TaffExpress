@@ -1,0 +1,38 @@
+x-n8n: &n8n
+  extends:
+    file: ../common.yaml
+    service: base
+  image: docker.n8n.io/n8nio/n8n:3.7.6
+  environment:
+    GENERIC_TIMEZONE: Europe/Paris
+    TZ: Europe/Paris
+    N8N_SECURE_COOKIE: "false"
+
+services:
+  import:
+    <<: *n8n
+    restart: "no"
+    entrypoint: ["sh", "/import/scripts/import.sh"]
+    volumes:
+      - data:/home/node/.n8n
+      - ./scripts:/import/scripts:ro
+      - ./workflows:/import/workflows:ro
+
+  n8n:
+    <<: *n8n
+    restart: unless-stopped
+    depends_on:
+      import:
+        condition: service_completed_successfully
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${N8N_PORT:-5679}:5678"
+    volumes:
+      - data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5678/healthz/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  data:

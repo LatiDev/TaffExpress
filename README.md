@@ -1,6 +1,13 @@
 # n8n deployment
 
-n8n 3.7.6 with the workflows from `workflows/`.
+n8n 3.7.6 and a FastAPI service, one folder per module:
+
+| Path | Content |
+| --- | --- |
+| `n8n/` | n8n services, workflows and import script |
+| `api/` | FastAPI service |
+| `common.yaml` | Settings shared by all services |
+| `compose.yaml` | Includes the modules |
 
 ## Run
 
