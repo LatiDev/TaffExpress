@@ -1,0 +1,37 @@
+include:
+  - ../postgres/compose.yaml
+
+services:
+  helicotaffo:
+    extends:
+      file: ../common.yaml
+      service: base
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-helicotaffo}
+      POSTGRES_USER: ${POSTGRES_USER:-helicotaffo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./assets:/app/assets:ro
+      - media_data:/app/media
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HELICOTAFFO_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  media_data:

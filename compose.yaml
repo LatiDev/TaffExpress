@@ -1,4 +1,6 @@
 name: n8n-deploy
 
 include:
+  - helicotaffo/compose.yaml
   - n8n/compose.yaml
+  - postgres/compose.yaml
