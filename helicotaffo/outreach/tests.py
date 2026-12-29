@@ -68,7 +68,6 @@ class ApiTests(APITestCase):
         self.assertEqual(self.import_companies(), {"created": 1, "updated": 0, "duplicates": 1, "invalid": 1})
         self.assertEqual(self.client.get("/api/companies/0207.725.401/").data["email"], "jobs@acme.test")
 
-    @patch("outreach.services.applications.rephrase", lambda instruction, text: text)
     def test_apply_sends_once_to_the_developer_in_test_mode(self) -> None:
         self.import_companies()
 
@@ -78,11 +77,12 @@ class ApiTests(APITestCase):
         self.assertEqual((first.status_code, second.status_code), (201, 409))
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["dev@example.com"])
+        self.assertEqual(mail.outbox[0].subject, "Candidature spontanée – developer")
+        self.assertEqual(mail.outbox[0].body, "Hello Jane Doe, Developer")
         self.assertEqual(len(mail.outbox[0].attachments), 2)
         self.assertEqual(len(first.data["attachments"]), 2)
         self.assertEqual(self.client.get("/api/companies/?applied=false").data["count"], 0)
 
-    @patch("outreach.services.applications.rephrase", lambda instruction, text: text)
     @patch("django.core.mail.EmailMessage.send", side_effect=OSError("smtp down"))
     def test_failed_delivery_records_nothing(self, send: object) -> None:
         company = Company.objects.create(

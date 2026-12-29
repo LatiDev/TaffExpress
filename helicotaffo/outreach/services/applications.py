@@ -10,9 +10,9 @@ from outreach.exceptions import AlreadyApplied, MissingConfiguration
 from outreach.models import Application, Company
 from outreach.services.assets import asset_path, read_asset
 from outreach.services.resume import load_default_resume, render_resume, watermark_pdf
-from outreach.services.variations import MAIL_TONE, rephrase, title_variation
 
 RESUME_FILENAME = "cv.pdf"
+MAIL_TITLE = "Candidature spontanée – {job}"
 MAIL_TEMPLATES = {
     Company.Classification.MAIN: "mail-main.txt",
     Company.Classification.SECONDARY: "mail-second.txt",
@@ -36,7 +36,7 @@ def check_configuration() -> None:
 def compose_body(company: Company) -> str:
     template = read_asset(MAIL_TEMPLATES[company.classification])
 
-    return rephrase(MAIL_TONE, template.format(fullname=settings.FULLNAME, job=company.job))
+    return template.format(fullname=settings.FULLNAME, job=company.job)
 
 
 def build_attachments(company: Company) -> list[tuple[str, bytes]]:
@@ -74,7 +74,7 @@ def apply_to_company(company: Company) -> Application:
 
     application = Application(
         company=company,
-        title=title_variation(company.name, settings.JOB),
+        title=MAIL_TITLE.format(job=settings.JOB),
         body=compose_body(company),
         recipient=settings.DEV_EMAIL if settings.IS_TEST_MODE else company.email,
         is_test=settings.IS_TEST_MODE,

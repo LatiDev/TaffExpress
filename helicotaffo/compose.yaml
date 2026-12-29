@@ -20,8 +20,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-helicotaffo}
       POSTGRES_USER: ${POSTGRES_USER:-helicotaffo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
-    extra_hosts:
-      - host.docker.internal:host-gateway
     volumes:
       - ./assets:/app/assets:ro
       - media_data:/app/media

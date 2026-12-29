@@ -122,9 +122,6 @@ PRO_EMAIL = os.environ.get("PRO_EMAIL", "")
 DEV_EMAIL = os.environ.get("DEV_EMAIL", "")
 ERROR_EMAIL = os.environ.get("ERROR_EMAIL", "")
 
-OLLAMA_URL = os.environ.get("OLLAMA_URL") or "http://host.docker.internal:11434"
-OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL") or "llama3.2:3b"
-
 MAIL_MIN = int(os.environ.get("MAIL_MIN") or 10)
 MAIL_MAX = int(os.environ.get("MAIL_MAX") or 15)
 SESSION_TIME = int(os.environ.get("SESSION_TIME") or (6 if IS_TEST_MODE else 7200))

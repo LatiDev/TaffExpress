@@ -1,6 +1,6 @@
 # HelicoTaffo
 
-Django service that sends spontaneous applications: a reworded mail, and for `MAIN` companies a resume and a watermarked certificate.
+Django service that sends spontaneous applications: a mail built from a template, and for `MAIN` companies a resume and a watermarked certificate.
 
 ## Run
 
@@ -12,7 +12,7 @@ docker compose up -d --build --wait
 
 Copy `.env.example` to `.env` in this folder and fill it in. Run `docker compose up -d --wait` again after a change.
 
-`LAUNCH_MODE=DEV` (default) mails `DEV_EMAIL` instead of the companies and tracks these applications apart from the real ones. `PRO_PASSWORD` is a Gmail app password. Ollama must be running with `OLLAMA_MODEL` pulled.
+`LAUNCH_MODE=DEV` (default) mails `DEV_EMAIL` instead of the companies and tracks these applications apart from the real ones. `PRO_PASSWORD` is a Gmail app password.
 
 ## Assets
 
