@@ -1,9 +1,0 @@
-**/__pycache__
-.venv
-**/.env
-**/token.pickle
-**/credentials.json
-**/assets
-**/certifications
-**/resumes
-**/logs
