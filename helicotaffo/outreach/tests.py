@@ -68,7 +68,6 @@ class ApiTests(APITestCase):
         self.assertEqual(self.import_companies(), {"created": 1, "updated": 0, "duplicates": 1, "invalid": 1})
         self.assertEqual(self.client.get("/api/companies/0207.725.401/").data["email"], "jobs@acme.test")
 
-    @patch("outreach.services.resume.rephrase", lambda instruction, text: text)
     @patch("outreach.services.applications.rephrase", lambda instruction, text: text)
     def test_apply_sends_once_to_the_developer_in_test_mode(self) -> None:
         self.import_companies()

@@ -1,6 +1,6 @@
 # HelicoTaffo
 
-Django service that sends spontaneous applications: a reworded mail, and for `MAIN` companies a tailored resume and a watermarked certificate.
+Django service that sends spontaneous applications: a reworded mail, and for `MAIN` companies a resume and a watermarked certificate.
 
 ## Run
 

@@ -9,9 +9,10 @@ from django.db.models import QuerySet
 from outreach.exceptions import AlreadyApplied, MissingConfiguration
 from outreach.models import Application, Company
 from outreach.services.assets import asset_path, read_asset
-from outreach.services.resume import load_default_resume, render_resume, vary_resume, watermark_pdf
-from outreach.services.variations import MAIL_TONE, filename_variation, rephrase, title_variation
+from outreach.services.resume import load_default_resume, render_resume, watermark_pdf
+from outreach.services.variations import MAIL_TONE, rephrase, title_variation
 
+RESUME_FILENAME = "cv.pdf"
 MAIL_TEMPLATES = {
     Company.Classification.MAIN: "mail-main.txt",
     Company.Classification.SECONDARY: "mail-second.txt",
@@ -42,14 +43,14 @@ def build_attachments(company: Company) -> list[tuple[str, bytes]]:
     if company.classification != Company.Classification.MAIN:
         return []
 
-    resume = render_resume(vary_resume(load_default_resume()))
+    resume = render_resume(load_default_resume())
     certification = watermark_pdf(
         asset_path(settings.CERTIFICATION_FILE),
         f"from {settings.PRO_EMAIL} to {company.email}",
         28,
     )
 
-    return [(filename_variation(company.name), resume), ("attestation.pdf", certification)]
+    return [(RESUME_FILENAME, resume), ("attestation.pdf", certification)]
 
 
 def record_application(application: Application, attachments: list[tuple[str, bytes]]) -> None:

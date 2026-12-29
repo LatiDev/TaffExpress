@@ -11,7 +11,6 @@ import pymupdf
 from outreach.exceptions import MissingConfiguration, ResumeRenderError
 from outreach.serializers import ResumeSerializer
 from outreach.services.assets import asset_path, read_asset
-from outreach.services.variations import RESUME_TONE, random_color, rephrase
 
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "latex" / "resume.tex"
 PHOTO = "photo-resume.jpg"
@@ -34,26 +33,6 @@ def load_default_resume() -> dict[str, Any]:
         raise MissingConfiguration(f"Invalid {RESUME_DATA}: {serializer.errors}")
 
     return serializer.validated_data
-
-
-def vary_experience(experience: dict[str, Any]) -> dict[str, Any]:
-    learnings = [rephrase(RESUME_TONE, learning) for learning in experience["learnings"]]
-
-    return {**experience, "learnings": learnings}
-
-
-def vary_resume(resume: dict[str, Any]) -> dict[str, Any]:
-    color = random_color()
-
-    return {
-        **resume,
-        "sidebar_bg_color": color,
-        "title_block_color": color,
-        "content_block_color": color,
-        "about": rephrase(RESUME_TONE, resume["about"]),
-        "experiences": [vary_experience(experience) for experience in resume["experiences"]],
-        "trainings": [vary_experience(training) for training in resume["trainings"]],
-    }
 
 
 def render_tex(resume: dict[str, Any]) -> str:
