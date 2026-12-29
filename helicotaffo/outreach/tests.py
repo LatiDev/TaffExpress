@@ -5,7 +5,6 @@ from unittest.mock import patch
 import pymupdf
 from django.contrib.auth.models import User
 from django.core import mail
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
@@ -19,14 +18,6 @@ RESUME = """{
     "trainings": [{"title": "School", "company": "Uni", "date": "2024", "learnings": ["Maths"]}],
     "hobbies": [{"title": "Tool", "description": "Desc", "link": "https://example.com", "technologies": ["Go"]}]
 }"""
-
-CSV = (
-    "EntityNumber,Denomination,MunicipalityFR,Classification,SizeCategory,Description,Value\n"
-    "0207.725.401,ACME,Namur,MAIN,3,Developer,jobs@acme.test\n"
-    "0207.725.401,ACME,Namur,MAIN,3,Developer,other@acme.test\n"
-    "0300.000.000,Broken,Namur,MAIN,3,Developer,not-an-email\n"
-)
-
 
 class ApiTests(APITestCase):
     def setUp(self) -> None:
@@ -53,10 +44,16 @@ class ApiTests(APITestCase):
         self.addCleanup(overrides.disable)
         self.client.force_authenticate(User.objects.create_user("jane"))
 
-    def import_companies(self) -> dict[str, int]:
-        upload = SimpleUploadedFile("data.csv", CSV.encode())
-
-        return self.client.post("/api/companies/import/", {"file": upload}).data
+    def create_company(self) -> Company:
+        return Company.objects.create(
+            number="0207.725.401",
+            name="ACME",
+            city="Namur",
+            classification="MAIN",
+            size=3,
+            job="Developer",
+            email="jobs@acme.test",
+        )
 
     def test_health_is_public_and_api_is_not(self) -> None:
         self.client.force_authenticate(None)
@@ -64,12 +61,8 @@ class ApiTests(APITestCase):
         self.assertEqual(self.client.get("/health/").status_code, 200)
         self.assertEqual(self.client.get("/api/companies/").status_code, 401)
 
-    def test_import_keeps_the_first_row_and_rejects_invalid_ones(self) -> None:
-        self.assertEqual(self.import_companies(), {"created": 1, "updated": 0, "duplicates": 1, "invalid": 1})
-        self.assertEqual(self.client.get("/api/companies/0207.725.401/").data["email"], "jobs@acme.test")
-
     def test_apply_sends_once_to_the_developer_in_test_mode(self) -> None:
-        self.import_companies()
+        self.create_company()
 
         first = self.client.post("/api/companies/0207.725.401/apply/")
         second = self.client.post("/api/companies/0207.725.401/apply/")
@@ -85,9 +78,7 @@ class ApiTests(APITestCase):
 
     @patch("django.core.mail.EmailMessage.send", side_effect=OSError("smtp down"))
     def test_failed_delivery_records_nothing(self, send: object) -> None:
-        company = Company.objects.create(
-            number="1", name="Acme", city="Namur", classification="MAIN", size=1, job="Dev", email="a@acme.test"
-        )
+        company = self.create_company()
 
         with patch("outreach.services.applications.build_attachments", return_value=[]):
             with self.assertRaises(OSError):

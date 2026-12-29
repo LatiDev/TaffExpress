@@ -1,4 +1,3 @@
-import io
 from typing import Any
 
 from django.conf import settings
@@ -13,12 +12,10 @@ from rest_framework.response import Response
 from outreach.models import Application, Company
 from outreach.serializers import (
     ApplicationSerializer,
-    CompanyImportSerializer,
     CompanySerializer,
     ResumeSerializer,
 )
 from outreach.services.applications import apply_to_company, pending_companies
-from outreach.services.imports import import_companies
 from outreach.services.resume import load_default_resume, render_resume
 
 
@@ -41,14 +38,6 @@ class CompanyViewSet(viewsets.ModelViewSet):
         application = apply_to_company(self.get_object())
 
         return Response(ApplicationSerializer(application).data, status=status.HTTP_201_CREATED)
-
-    @action(detail=False, methods=["post"], url_path="import", serializer_class=CompanyImportSerializer)
-    def import_csv(self, request: Request) -> Response:
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        lines = io.TextIOWrapper(serializer.validated_data["file"], encoding="utf-8-sig", newline="")
-
-        return Response(import_companies(lines))
 
 
 class ApplicationViewSet(viewsets.ReadOnlyModelViewSet):

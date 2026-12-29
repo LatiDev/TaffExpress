@@ -16,7 +16,7 @@ Copy `.env.example` to `.env` in this folder and fill it in. Run `docker compose
 
 ## Assets
 
-`assets/` is ignored by git: `resume.json`, `photo-resume.jpg`, `mail-main.txt`, `mail-second.txt`, `attachment.pdf` and the company CSV files.
+`assets/` is ignored by git: `resume.json`, `photo-resume.jpg`, `mail-main.txt`, `mail-second.txt`, and `attachment.pdf`.
 
 ## Commands
 
@@ -26,7 +26,6 @@ Prefix with `docker compose exec helicotaffo python manage.py`:
 | --- | --- |
 | `createsuperuser` | Account for http://localhost:8000/admin/ |
 | `drf_create_token <username>` | API token |
-| `import_companies assets/data.csv` | Create or update companies |
 | `import_applications assets/applications.csv` | Import the applications sent by the former script |
 | `send_applications [--count N] [--session-time SECONDS]` | Send a session, spread over time |
 
@@ -34,7 +33,7 @@ Schedule `send_applications` with cron or the Windows Task Scheduler, using `doc
 
 ## Coming from the former script
 
-Before the first `PROD` send, import what was already sent, otherwise those companies are contacted again. Import the companies first, then export from the former database with `psql`:
+Before the first `PROD` send, import what was already sent, otherwise those companies are contacted again. Add the companies first, through the admin or the API, then export from the former database with `psql`:
 
 ```sql
 \copy (SELECT company_id, title, mail, sent_at FROM application) TO 'applications.csv' CSV HEADER
@@ -51,7 +50,6 @@ Send `Authorization: Token <token>`. From n8n workflows, the base URL is `http:/
 | `GET /health/` | Status, without token |
 | `POST /api/token/` | Token from `username` and `password` |
 | `/api/companies/` | List, create, update, delete; filter with `?applied=true` or `false` |
-| `POST /api/companies/import/` | Import the CSV sent as `file` |
 | `POST /api/companies/<number>/apply/` | Send an application to this company |
 | `GET /api/applications/` | Sent applications; filter with `?company=<number>` |
 | `POST /api/resumes/` | PDF built from `assets/resume.json` |

@@ -9,10 +9,6 @@ class CompanySerializer(serializers.ModelSerializer):
         fields = ["number", "name", "city", "classification", "size", "job", "email"]
 
 
-class CompanyImportSerializer(serializers.Serializer):
-    file = serializers.FileField()
-
-
 class AttachmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Attachment
