@@ -18,6 +18,8 @@ docker compose up -d --build --wait
 
 Open http://localhost:5679, create your account, then create the Gmail and OpenAI credentials and select them in the workflow nodes.
 
+`EmailReceptionProcessing` also needs a Data Table named `replied_threads` with the text columns `threadId`, `messageId` and `response`. Its rows are not part of the workflow import.
+
 ## Settings (`.env`, optional)
 
 | Variable | Purpose |

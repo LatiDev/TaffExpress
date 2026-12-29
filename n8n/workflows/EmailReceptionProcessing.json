@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T20:24:45.878Z",
+  "updatedAt": "2026-12-29T13:19:55.360Z",
   "createdAt": "2026-12-25T13:38:06.329Z",
   "id": "JffWUKMuedXumpPy",
   "name": "EmailReceptionProcessing",
@@ -8,62 +8,21 @@
   "isArchived": false,
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        32,
-        720
-      ],
-      "id": "b58c2ec1-d0e0-4004-8e8a-4cb90a32ed20",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
-      "parameters": {
-        "resource": "thread",
-        "filters": {
-          "readStatus": "unread"
-        }
-      },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.3,
-      "position": [
-        240,
-        912
-      ],
-      "id": "9172985d-aee5-4999-a49c-7c61ac741f84",
-      "name": "Get many threads",
-      "webhookId": "656672f0-8285-4b30-b7f1-657d74f3cd82"
-    },
-    {
       "parameters": {
         "resource": "thread",
         "operation": "get",
-        "threadId": "={{ $json.id }}",
+        "threadId": "={{ $json.threadId }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        448,
-        912
+        224,
+        400
       ],
       "id": "50bd27f1-9b65-420d-bbfb-5a46905837e1",
       "name": "Get a thread",
       "webhookId": "078dff3b-d129-4139-b9c4-364fab3c11e9"
-    },
-    {
-      "parameters": {
-        "jsCode": "function sortMessagesAscending(messages) {\n  return messages.sort((a, b) => Number(a.internalDate) - Number(b.internalDate))\n}\n\nfunction extractMessage(message) {\n  return {\n    id: message.id,\n    threadId: message.threadId,\n    message: message.snippet,\n    date: message.internalDate,\n    from: message.From,\n    to: message.To,\n    subject: message.Subject,\n  }\n}\n\nfunction extractMessages(messages) {\n  return messages.map(message => extractMessage(message))\n}\n\nconst output = []\n\nfor (const thread of $input.all()) {\n  const sorted = sortMessagesAscending(thread.json.messages)\n  const simplified = extractMessages(sorted)\n\n  const first = simplified[0]\n  const last = simplified[simplified.length - 1]\n\n  const isByMe = first.from == \"benjaminlatignies@gmail.com\"\n  const responseNeeded = last.to == \"benjaminlatignies@gmail.com\"\n\n  if (responseNeeded) {\n    output.push({ json : last }) \n  }\n}\n\nreturn output"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        656,
-        912
-      ],
-      "id": "2cc5dfc2-40b9-476a-99cf-67373ede7b96",
-      "name": "Code in JavaScript"
     },
     {
       "parameters": {
@@ -81,8 +40,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
       "typeVersion": 1,
       "position": [
-        848,
-        1376
+        1980,
+        896
       ],
       "id": "885ef6ed-5d46-47cb-bd26-e7db8825d171",
       "name": "Qwen"
@@ -115,8 +74,8 @@
       "type": "@n8n/n8n-nodes-langchain.textClassifier",
       "typeVersion": 1.1,
       "position": [
-        848,
-        880
+        1756,
+        400
       ],
       "id": "c4e0f7b1-554a-46ed-864f-b4d3a4ebd118",
       "name": "EMAIL TYPE"
@@ -145,8 +104,8 @@
       "type": "@n8n/n8n-nodes-langchain.textClassifier",
       "typeVersion": 1.1,
       "position": [
-        1328,
-        880
+        2220,
+        256
       ],
       "id": "23008fc5-167a-4e26-bd3a-f2fb2e612e77",
       "name": "APPLICATION TYPE"
@@ -163,8 +122,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        1840,
-        864
+        2844,
+        80
       ],
       "id": "cc50494d-2ba8-4ef6-854d-737885fdebf2",
       "name": "APPLICATION RESPONSE"
@@ -177,8 +136,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        1328,
-        704
+        2220,
+        0
       ],
       "id": "a2127838-c2c2-40e4-8924-f3ec099d97d8",
       "name": "Mark a message as read",
@@ -197,8 +156,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        1792,
-        688
+        2620,
+        336
       ],
       "id": "05e4cbb6-38af-4831-91a8-27675a890dee",
       "name": "Send a message",
@@ -213,35 +172,22 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.3,
       "position": [
-        2160,
-        1088
+        3196,
+        160
       ],
       "id": "40ed4a1b-ac58-4113-a8fe-83626662c842",
       "name": "Merge"
     },
     {
       "parameters": {
-        "jsCode": "function extractEmail(email) {\n  return {\n    id: email.id,\n    threadId: email.threadId,\n    response: email.text\n  }\n}\n\nreturn $input.all().map(item => extractEmail(item.json));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        2384,
-        1088
-      ],
-      "id": "12ca8622-3751-4706-bbf2-a8d4dc7c56b0",
-      "name": "Code in JavaScript1"
-    },
-    {
-      "parameters": {
         "operation": "markAsRead",
-        "messageId": "={{ $json.id }}"
+        "messageId": "={{ $json.messageId }}"
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        2624,
-        1088
+        3644,
+        256
       ],
       "id": "4caf4dc2-39b0-4e5b-95a0-2c8028e5ac36",
       "name": "Mark a message as read1",
@@ -252,15 +198,15 @@
         "resource": "thread",
         "operation": "reply",
         "threadId": "={{ $json.threadId }}",
-        "messageId": "={{ $json.id }}",
+        "messageId": "={{ $json.messageId }}",
         "message": "={{ $json.response }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        2624,
-        1280
+        3644,
+        80
       ],
       "id": "279bde74-a384-4c03-9181-aa13be830c71",
       "name": "Reply to a message",
@@ -274,8 +220,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        1712,
-        1056
+        2620,
+        496
       ],
       "id": "f70bc865-7037-4faf-8093-7cf978f5952b",
       "name": "Mark a message as read2",
@@ -290,8 +236,8 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.3,
       "position": [
-        1536,
-        1168
+        3196,
+        704
       ],
       "id": "85a0af30-2c81-4645-8e35-932eba49769d",
       "name": "Merge1"
@@ -305,35 +251,22 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        1184,
-        1136
+        2844,
+        624
       ],
       "id": "949960a5-25c6-420d-a826-eb32240ad852",
       "name": "ADVICE RESPONSE"
     },
     {
       "parameters": {
-        "jsCode": "function extractEmail(email) {\n  return {\n    id: email.id,\n    threadId: email.threadId,\n    response: email.text\n  }\n}\n\nreturn $input.all().map(item => extractEmail(item.json));"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1776,
-        1248
-      ],
-      "id": "8f62e381-6bd4-481f-9c8b-97941cd4c108",
-      "name": "Code in JavaScript2"
-    },
-    {
-      "parameters": {
         "operation": "markAsRead",
-        "messageId": "={{ $json.id }}"
+        "messageId": "={{ $json.messageId }}"
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        1968,
-        1248
+        3644,
+        800
       ],
       "id": "a8855aa0-7735-4292-bb85-fe8bfafcb5ae",
       "name": "Mark a message as read3",
@@ -344,15 +277,15 @@
         "resource": "thread",
         "operation": "reply",
         "threadId": "={{ $json.threadId }}",
-        "messageId": "={{ $json.id }}",
+        "messageId": "={{ $json.messageId }}",
         "message": "={{ $json.response }}",
         "options": {}
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        1968,
-        1472
+        3644,
+        624
       ],
       "id": "5d9bbbc6-e99e-47f1-bc69-dbd5f72acb97",
       "name": "Reply to a message1",
@@ -375,68 +308,336 @@
       "type": "n8n-nodes-base.gmailTrigger",
       "typeVersion": 1.4,
       "position": [
-        32,
-        912
+        0,
+        400
       ],
       "id": "00d3cc22-028b-4823-a274-16eaf878c514",
       "name": "Gmail Trigger"
     },
     {
       "parameters": {
-        "resource": "thread",
-        "limit": 500,
-        "filters": {}
+        "fieldToSplitOut": "messages",
+        "options": {}
       },
+      "id": "94fe56b7-9b2d-4489-9e65-1eb27f4e1043",
+      "name": "Split Out messages",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        448,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "internalDate",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5654f0f4-9cc3-472a-9f41-58cafcd95a08",
+      "name": "Newest first",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        656,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "threadId",
+        "options": {}
+      },
+      "id": "a242afa2-51c2-4f0e-a844-d4f9bc51e189",
+      "name": "Last message per thread",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        880,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c6103842-2737-40d5-86e4-52bf784df771",
+              "leftValue": "={{ $json.To }}",
+              "rightValue": "benjaminlatignies@gmail.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "6fd8c5ee-e3e3-4354-bfef-774d9d554a5d",
+      "name": "Response needed",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8add57ce-4036-49bc-a711-672e5eeb1c82",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f1aaf2d6-13f6-418d-a5b2-0aa06234f2f2",
+              "name": "threadId",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "85d6cee0-1297-4786-8eef-1cc5855190a0",
+              "name": "message",
+              "value": "={{ (($json.text || '').replace(/\\r/g, '').split(/^(?:(?:On|Le)\\b(?=[^\\n]*\\d)[^\\n]*(?:\\n[^\\n]*){0,2}?(?:wrote|a écrit)\\s*:\\s*$|-{2,}\\s*(?:Original Message|Message d'origine)\\s*-{2,}|_{10,}\\s*$|(?:From|De)\\s*:[^\\n]*\\n(?:Sent|Envoyé|Date)\\s*:)/mi)[0].replace(/^>.*$/gm, '').trim()) || $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "d869a222-ade8-4537-9f56-d835208c1dd8",
+              "name": "from",
+              "value": "={{ $json.from?.text }}",
+              "type": "string"
+            },
+            {
+              "id": "3bb49b02-9675-4016-bd61-22269e97db52",
+              "name": "to",
+              "value": "={{ $json.to?.text }}",
+              "type": "string"
+            },
+            {
+              "id": "39cf3b90-0236-4132-ace4-58da72176024",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8c7e1f82-46d8-4155-a59b-032962a8bc41",
+      "name": "Email fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1548,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "replied_threads"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "threadId",
+              "keyValue": "={{ $json.threadId }}"
+            }
+          ]
+        }
+      },
+      "id": "08cbb009-4f3c-4d33-baaa-d52882e6b5bf",
+      "name": "Not answered yet (application)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2620,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "replied_threads"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "threadId",
+              "keyValue": "={{ $json.threadId }}"
+            }
+          ]
+        }
+      },
+      "id": "455d59cf-ec38-4024-b1f9-ef93db7a8e3e",
+      "name": "Not answered yet (advice)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2220,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "replied_threads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "threadId": "={{ $json.threadId }}",
+            "messageId": "={{ $json.id }}",
+            "response": "={{ $json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "messageId",
+              "displayName": "messageId",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "response",
+              "displayName": "response",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8b79bd03-1883-4640-9b02-73b49a6bc5e6",
+      "name": "Remember thread (application)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3420,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "replied_threads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "threadId": "={{ $json.threadId }}",
+            "messageId": "={{ $json.id }}",
+            "response": "={{ $json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "threadId",
+              "displayName": "threadId",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "messageId",
+              "displayName": "messageId",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "response",
+              "displayName": "response",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "79b7da29-d742-465d-a75d-9e379fa02d42",
+      "name": "Remember thread (advice)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3420,
+        704
+      ]
+    },
+    {
+      "id": "cd5f0f4e-892b-4e87-afe6-d35cb24e7001",
+      "name": "Get full message",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
-        224,
-        720
+        1328,
+        400
       ],
-      "id": "becdfc3d-1f99-47a5-8089-3a83d8a1bd0a",
-      "name": "Get many threads1",
-      "webhookId": "3625a85c-f5b5-4178-8b46-02d8063107f7"
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {}
+      }
     }
   ],
   "connections": {
-    "When clicking ‘Execute workflow’": {
-      "main": [
-        [
-          {
-            "node": "Get many threads1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get many threads": {
-      "main": [
-        [
-          {
-            "node": "Get a thread",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Get a thread": {
       "main": [
         [
           {
-            "node": "Code in JavaScript",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "EMAIL TYPE",
+            "node": "Split Out messages",
             "type": "main",
             "index": 0
           }
@@ -487,12 +688,7 @@
         ],
         [
           {
-            "node": "ADVICE RESPONSE",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Merge1",
+            "node": "Not answered yet (advice)",
             "type": "main",
             "index": 0
           }
@@ -510,14 +706,9 @@
       "main": [
         [
           {
-            "node": "APPLICATION RESPONSE",
+            "node": "Not answered yet (application)",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "Merge",
-            "type": "main",
-            "index": 1
           }
         ],
         [
@@ -551,23 +742,7 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript1": {
-      "main": [
-        [
-          {
-            "node": "Mark a message as read1",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Reply to a message",
+            "node": "Remember thread (application)",
             "type": "main",
             "index": 0
           }
@@ -589,23 +764,7 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript2": {
-      "main": [
-        [
-          {
-            "node": "Mark a message as read3",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Reply to a message1",
+            "node": "Remember thread (advice)",
             "type": "main",
             "index": 0
           }
@@ -626,18 +785,137 @@
       "main": [
         [
           {
-            "node": "Get many threads",
+            "node": "Get a thread",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Get many threads1": {
+    "Split Out messages": {
       "main": [
         [
           {
-            "node": "Get a thread",
+            "node": "Newest first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newest first": {
+      "main": [
+        [
+          {
+            "node": "Last message per thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last message per thread": {
+      "main": [
+        [
+          {
+            "node": "Response needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response needed": {
+      "main": [
+        [
+          {
+            "node": "Get full message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email fields": {
+      "main": [
+        [
+          {
+            "node": "EMAIL TYPE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not answered yet (application)": {
+      "main": [
+        [
+          {
+            "node": "APPLICATION RESPONSE",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Remember thread (application)": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark a message as read1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not answered yet (advice)": {
+      "main": [
+        [
+          {
+            "node": "ADVICE RESPONSE",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remember thread (advice)": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Mark a message as read3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get full message": {
+      "main": [
+        [
+          {
+            "node": "Email fields",
             "type": "main",
             "index": 0
           }
@@ -654,25 +932,15 @@
     "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
-  "pinData": {
-    "When clicking ‘Execute workflow’": [
-      {
-        "json": {
-          "message": "Hello ?",
-          "gmail-test": "Can u read email from my gmail inbox ?",
-          "gmail-complex": "Can get all last threads message that i proposed a job offer and got refused"
-        }
-      }
-    ]
-  },
-  "versionId": "ba9c180a-4eb5-404e-9565-9f61c7ccba3c",
-  "activeVersionId": "ba9c180a-4eb5-404e-9565-9f61c7ccba3c",
-  "versionCounter": 1454,
+  "pinData": {},
+  "versionId": "fd701437-9e06-4ba6-bdfa-c3642e8df964",
+  "activeVersionId": "fd701437-9e06-4ba6-bdfa-c3642e8df964",
+  "versionCounter": 1470,
   "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
   "versionMetadata": {
-    "name": "Version ba9c180a",
-    "description": ""
+    "name": null,
+    "description": null
   }
 }
