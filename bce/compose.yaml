@@ -1,25 +1,16 @@
-include:
-  - ../postgres/compose.yaml
-
 services:
-  bce-database:
+  bce-postgres:
     extends:
       file: ../common.yaml
-      service: base
-    image: postgres:18-alpine
-    restart: "no"
-    depends_on:
-      postgres:
-        condition: service_healthy
+      service: postgres
     environment:
-      PGHOST: postgres
-      PGDATABASE: postgres
-      PGUSER: ${POSTGRES_USER:-helicotaffo}
-      PGPASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
-      BCE_DB: ${BCE_DB:-bce}
-    entrypoint: ["sh", "-c"]
-    command:
-      - psql -tAc "SELECT 1 FROM pg_database WHERE datname = '$$BCE_DB'" | grep -q 1 || createdb "$$BCE_DB"
+      POSTGRES_DB: ${BCE_DB:-bce}
+      POSTGRES_USER: ${BCE_POSTGRES_USER:-bce}
+      POSTGRES_PASSWORD: ${BCE_POSTGRES_PASSWORD:-bce}
+    ports:
+      - "127.0.0.1:${BCE_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - bce_postgres_data:/var/lib/postgresql
 
   bce:
     extends:
@@ -28,13 +19,13 @@ services:
     build: .
     restart: unless-stopped
     depends_on:
-      bce-database:
-        condition: service_completed_successfully
+      bce-postgres:
+        condition: service_healthy
     environment:
-      POSTGRES_HOST: postgres
+      POSTGRES_HOST: bce-postgres
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER:-helicotaffo}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
+      POSTGRES_USER: ${BCE_POSTGRES_USER:-bce}
+      POSTGRES_PASSWORD: ${BCE_POSTGRES_PASSWORD:-bce}
       BCE_DB: ${BCE_DB:-bce}
     volumes:
       - ../helicotaffo/assets:/app/source:ro
@@ -45,3 +36,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+
+volumes:
+  bce_postgres_data:

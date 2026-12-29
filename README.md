@@ -1,13 +1,12 @@
 # n8n deployment
 
-n8n 3.7.6, the HelicoTaffo and BCE Django services and PostgreSQL, one folder per module:
+n8n 3.7.6, and the HelicoTaffo and BCE Django services with their PostgreSQL databases, one folder per module:
 
 | Path | Content |
 | --- | --- |
 | `n8n/` | n8n services, workflows and import script |
 | `helicotaffo/` | Application sender, see [its README](helicotaffo/README.md) |
 | `bce/` | Company REST API, see [its README](bce/README.md) |
-| `postgres/` | PostgreSQL database |
 | `common.yaml` | Settings shared by all services |
 | `compose.yaml` | Includes the modules |
 
@@ -27,9 +26,10 @@ Open http://localhost:5679, create your account, then create the Gmail and OpenA
 | `N8N_PORT` | Published n8n port |
 | `HELICOTAFFO_PORT` | Published HelicoTaffo port |
 | `BCE_PORT` | Published BCE port |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database name and credentials, set on the first start only |
-| `POSTGRES_PORT` | Database port, published on this machine only |
-| `BCE_DB` | BCE database name |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | HelicoTaffo database name and credentials, set on the first start only |
+| `POSTGRES_PORT` | HelicoTaffo database port, published on this machine only |
+| `BCE_DB`, `BCE_POSTGRES_USER`, `BCE_POSTGRES_PASSWORD` | BCE database name and credentials, set on the first start only |
+| `BCE_POSTGRES_PORT` | BCE database port, published on this machine only |
 
 ## Workflows
 

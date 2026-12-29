@@ -5,3 +5,14 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+
+  postgres:
+    extends:
+      service: base
+    image: postgres:18-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 12

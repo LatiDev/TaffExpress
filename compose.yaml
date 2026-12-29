@@ -4,4 +4,3 @@ include:
   - bce/compose.yaml
   - helicotaffo/compose.yaml
   - n8n/compose.yaml
-  - postgres/compose.yaml

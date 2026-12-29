@@ -23,10 +23,10 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("BCE_DB", "bce"),
-        "USER": os.environ.get("POSTGRES_USER", "helicotaffo"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "helicotaffo"),
+        "USER": os.environ.get("POSTGRES_USER", "bce"),
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "bce"),
         "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5433"),
+        "PORT": os.environ.get("POSTGRES_PORT", "5434"),
     }
 }
 

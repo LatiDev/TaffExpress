@@ -1,6 +1,3 @@
-include:
-  - ../postgres/compose.yaml
-
 services:
   helicotaffo:
     extends:
@@ -31,5 +28,19 @@ services:
       timeout: 5s
       retries: 12
 
+  postgres:
+    extends:
+      file: ../common.yaml
+      service: postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-helicotaffo}
+      POSTGRES_USER: ${POSTGRES_USER:-helicotaffo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
 volumes:
   media_data:
+  postgres_data:
