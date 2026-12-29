@@ -1,0 +1,47 @@
+include:
+  - ../postgres/compose.yaml
+
+services:
+  bce-database:
+    extends:
+      file: ../common.yaml
+      service: base
+    image: postgres:18-alpine
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: postgres
+      PGUSER: ${POSTGRES_USER:-helicotaffo}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
+      BCE_DB: ${BCE_DB:-bce}
+    entrypoint: ["sh", "-c"]
+    command:
+      - psql -tAc "SELECT 1 FROM pg_database WHERE datname = '$$BCE_DB'" | grep -q 1 || createdb "$$BCE_DB"
+
+  bce:
+    extends:
+      file: ../common.yaml
+      service: base
+    build: .
+    restart: unless-stopped
+    depends_on:
+      bce-database:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-helicotaffo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
+      BCE_DB: ${BCE_DB:-bce}
+    volumes:
+      - ../helicotaffo/assets:/app/source:ro
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${BCE_PORT:-8001}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12

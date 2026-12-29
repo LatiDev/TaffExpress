@@ -1,11 +1,12 @@
 # n8n deployment
 
-n8n 3.7.6, the HelicoTaffo Django service and PostgreSQL, one folder per module:
+n8n 3.7.6, the HelicoTaffo and BCE Django services and PostgreSQL, one folder per module:
 
 | Path | Content |
 | --- | --- |
 | `n8n/` | n8n services, workflows and import script |
 | `helicotaffo/` | Application sender, see [its README](helicotaffo/README.md) |
+| `bce/` | Company REST API, see [its README](bce/README.md) |
 | `postgres/` | PostgreSQL database |
 | `common.yaml` | Settings shared by all services |
 | `compose.yaml` | Includes the modules |
@@ -25,8 +26,10 @@ Open http://localhost:5679, create your account, then create the Gmail and OpenA
 | `BIND_ADDRESS` | `127.0.0.1` for this machine only, `0.0.0.0` for the network |
 | `N8N_PORT` | Published n8n port |
 | `HELICOTAFFO_PORT` | Published HelicoTaffo port |
+| `BCE_PORT` | Published BCE port |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database name and credentials, set on the first start only |
 | `POSTGRES_PORT` | Database port, published on this machine only |
+| `BCE_DB` | BCE database name |
 
 ## Workflows
 
