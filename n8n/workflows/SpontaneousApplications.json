@@ -1,0 +1,934 @@
+{
+  "id": "Sp0ntAppl1cat10n",
+  "name": "SpontaneousApplications",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        300
+      ],
+      "id": "8f07899d-7a01-52d3-ab15-8cded3babc49",
+      "name": "9am"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f90c65c7-6b9b-5645-8ef1-33e6aa2b99b9",
+              "name": "minimum",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "9d308acb-3dbc-546f-88ba-be00dfbd65f9",
+              "name": "maximum",
+              "type": "number",
+              "value": 15
+            },
+            {
+              "id": "e6216366-de0c-5406-9bca-72bb34f4e150",
+              "name": "sessionSeconds",
+              "type": "number",
+              "value": 7200
+            },
+            {
+              "id": "eec19a8d-8863-5695-bdd5-6b9dc6fb89a7",
+              "name": "errorEmail",
+              "type": "string",
+              "value": "bl@dtd.be"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ],
+      "id": "379836d4-7690-5c0a-bfc2-a57fbc18875a",
+      "name": "Settings"
+    },
+    {
+      "parameters": {
+        "url": "http://helicotaffo:8000/api/resumes/",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "c90b03f1-91f1-5457-9168-b3ed8c26f74b",
+      "name": "Default resume"
+    },
+    {
+      "parameters": {
+        "url": "http://bce:8000/api/companies/",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "responseContainsNextURL",
+              "nextURL": "={{ $response.body.next }}",
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.next }}"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "id": "e962bcf2-49df-5409-aedd-f57d6687a49b",
+      "name": "BCE companies"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        880,
+        200
+      ],
+      "id": "7cdfc55c-36a2-5b8c-84e5-6ea9ada0e274",
+      "name": "Split BCE"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e3771923-70d7-570e-a272-8ceb4a1e3be1",
+              "name": "number",
+              "type": "string",
+              "value": "={{ $json.number }}"
+            },
+            {
+              "id": "39241817-afd7-5341-ba9f-5781d3db408c",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "id": "c3ad057b-697f-50bb-8106-fe570b39040c",
+              "name": "city",
+              "type": "string",
+              "value": "={{ $json.city }}"
+            },
+            {
+              "id": "2ee66a95-4619-5e39-a4b5-b98a4e2074eb",
+              "name": "classification",
+              "type": "string",
+              "value": "={{ $json.classification }}"
+            },
+            {
+              "id": "ddb21dc0-45a4-5732-9742-a290c52c81b6",
+              "name": "size",
+              "type": "number",
+              "value": "={{ $json.size }}"
+            },
+            {
+              "id": "4088bebb-3a71-586f-922c-1612b3fa6557",
+              "name": "job",
+              "type": "string",
+              "value": "={{ $json.activity }}"
+            },
+            {
+              "id": "dfa1b90a-397e-59c3-acf8-071fa2509968",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.emails[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        200
+      ],
+      "id": "329c7b35-f5fa-5ba1-b097-ee28e3bdbbff",
+      "name": "Format companies"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "email",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        200
+      ],
+      "id": "35f77cf2-4f8d-5669-bf4f-ae98804579f3",
+      "name": "Unique emails"
+    },
+    {
+      "parameters": {
+        "url": "http://helicotaffo:8000/api/companies/?applied=true",
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "responseContainsNextURL",
+              "nextURL": "={{ $response.body.next }}",
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.next }}"
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        420
+      ],
+      "id": "c8db253e-3683-5346-b332-0be5174f6edf",
+      "name": "Applied companies"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        880,
+        420
+      ],
+      "id": "72f60483-7a35-54ca-8a48-ac7959fa7063",
+      "name": "Split applied",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "number",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "a558effa-acd2-5553-b281-1240ea5f4b56",
+      "name": "New numbers"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "email",
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "9c667f65-4fac-5fa3-9380-40ab78e9c12d",
+      "name": "New emails"
+    },
+    {
+      "parameters": {
+        "maxItems": "={{ Math.floor(Math.random() * ($('Settings').first().json.maximum - $('Settings').first().json.minimum + 1)) + $('Settings').first().json.minimum }}"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "8675fc49-e63d-5f00-a91f-ff6522b68aeb",
+      "name": "Pick companies"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2200,
+        300
+      ],
+      "id": "f6a6af55-cbca-51ee-8bb9-6436d8bb58fa",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Settings').first().json.sessionSeconds / $('Pick companies').all().length * (0.5 + Math.random()) }}",
+        "unit": "seconds"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        320
+      ],
+      "id": "0eadd83c-7355-5a9a-8811-4c430b5daec2",
+      "name": "Spread sendings",
+      "webhookId": "e38c4823-b4bb-55af-931c-feed8f76cafb"
+    },
+    {
+      "parameters": {
+        "url": "http://helicotaffo:8000/api/companies/",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Loop Over Items').item.json) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        320
+      ],
+      "id": "b46a4e77-319e-52be-a5b9-77b870504683",
+      "name": "Create company",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=http://helicotaffo:8000/api/companies/{{ $('Loop Over Items').item.json.number }}/recipient/",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        320
+      ],
+      "id": "782bdf6c-1d3f-566b-8eeb-3857cef21bb0",
+      "name": "Recipient",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu rédiges une candidature spontanée en français pour le candidat ci-dessous.\n\nCandidat (JSON) :\n{{ JSON.stringify($('Default resume').first().json) }}\n\nEntreprise :\n- Nom : {{ $('Loop Over Items').item.json.name }}\n- Ville : {{ $('Loop Over Items').item.json.city }}\n- Activité : {{ $('Loop Over Items').item.json.job }}\n- Catégorie : {{ $('Loop Over Items').item.json.classification }}\n\nRègles :\n- N'invente rien : aucune expérience, compétence, diplôme ou information sur l'entreprise absente ci-dessus.\n- title : objet du mail, court, adapté à l'entreprise.\n- body : corps du mail en texte brut, vouvoiement, court, commence par \"Bonjour,\" et se termine par le nom complet du candidat. Aucun champ à compléter.\n- Catégorie MAIN : indique que le CV et une attestation sont joints.\n- Catégorie SECO : l'informatique n'est pas forcément l'activité principale de l'entreprise, ne mentionne aucune pièce jointe et propose d'envoyer le CV.\n- job : intitulé de poste affiché sur le CV.\n- about : texte \"À propos\" du CV, à la première personne, pas plus long que l'original.\n- qualities : trois qualités séparées par des virgules.\n- skills : exactement les compétences d'origine, recopiées à l'identique, classées de la plus à la moins pertinente.\n\nTa réponse est envoyée sans relecture humaine.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3080,
+        300
+      ],
+      "id": "19a9c888-4a8a-5497-93d2-72b3d9c56f49",
+      "name": "Write application",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "openAiApi",
+        "model": {
+          "__rl": true,
+          "value": "Qwen/Qwen4-35B-A3B",
+          "mode": "id"
+        },
+        "apiFormat": "responses",
+        "extraBody": "=",
+        "sendContextHeaders": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatCustomEndpoint",
+      "typeVersion": 1,
+      "position": [
+        3080,
+        520
+      ],
+      "id": "a5bd3c0b-dd5c-5d52-93ac-bf6c54b02856",
+      "name": "Qwen"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"title\": {\n      \"type\": \"string\"\n    },\n    \"body\": {\n      \"type\": \"string\"\n    },\n    \"job\": {\n      \"type\": \"string\"\n    },\n    \"about\": {\n      \"type\": \"string\"\n    },\n    \"qualities\": {\n      \"type\": \"string\"\n    },\n    \"skills\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"title\",\n    \"body\",\n    \"job\",\n    \"about\",\n    \"qualities\",\n    \"skills\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3220,
+        520
+      ],
+      "id": "8137b011-909c-527d-9c4f-408c1903b379",
+      "name": "Application format"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5753ee74-d6f5-5407-86de-f5c1599d258a",
+              "leftValue": "={{ $('Loop Over Items').item.json.classification }}",
+              "rightValue": "MAIN",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3440,
+        300
+      ],
+      "id": "da54d9f1-d6ae-56de-9622-72ba6bc4a36d",
+      "name": "Main company"
+    },
+    {
+      "parameters": {
+        "url": "http://helicotaffo:8000/api/resumes/tailored/",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "resume"
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Write application').item.json.output) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3660,
+        200
+      ],
+      "id": "d0f88356-7b7f-5c50-a512-a098d442ce5e",
+      "name": "Tailored resume",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "=http://helicotaffo:8000/api/companies/{{ $('Loop Over Items').item.json.number }}/certificate/",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "certificate"
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3880,
+        200
+      ],
+      "id": "5757e53c-35ea-5091-b8cb-52866268fab0",
+      "name": "Certificate",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Recipient').item.json.recipient }}",
+        "subject": "={{ $('Write application').item.json.output.title }}",
+        "emailType": "text",
+        "message": "={{ $('Write application').item.json.output.body }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "resume"
+              },
+              {
+                "property": "certificate"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        4100,
+        200
+      ],
+      "id": "0b5f2f6f-6644-572d-9064-db6d6b1e6c11",
+      "name": "Send with attachments",
+      "webhookId": "943ddd93-edfd-5f19-88c1-b026fc6349c9",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Recipient').item.json.recipient }}",
+        "subject": "={{ $('Write application').item.json.output.title }}",
+        "emailType": "text",
+        "message": "={{ $('Write application').item.json.output.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        4100,
+        420
+      ],
+      "id": "5a12fdc5-f501-58d1-b4a8-d0840356b07d",
+      "name": "Send text only",
+      "webhookId": "b459b1d4-77a2-51f5-85df-2e5925b94876",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "=http://helicotaffo:8000/api/companies/{{ $('Loop Over Items').item.json.number }}/record/",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: $('Write application').item.json.output.title, body: $('Write application').item.json.output.body }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4320,
+        300
+      ],
+      "id": "1a666173-5b03-5831-975b-f84029ce5e42",
+      "name": "Record application",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Settings').first().json.errorEmail }}",
+        "subject": "=Candidature non envoyée : {{ $('Loop Over Items').item.json.name }}",
+        "emailType": "text",
+        "message": "=Entreprise {{ $('Loop Over Items').item.json.number }}\n\n{{ JSON.stringify($json.error) }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        3440,
+        720
+      ],
+      "id": "cd51656d-6cea-5554-80fe-93389b07191b",
+      "name": "Report error",
+      "webhookId": "0502d58c-0c38-56b9-9e72-451c8ddb8d3c"
+    }
+  ],
+  "connections": {
+    "9am": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Default resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default resume": {
+      "main": [
+        [
+          {
+            "node": "BCE companies",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Applied companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BCE companies": {
+      "main": [
+        [
+          {
+            "node": "Split BCE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split BCE": {
+      "main": [
+        [
+          {
+            "node": "Format companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format companies": {
+      "main": [
+        [
+          {
+            "node": "Unique emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unique emails": {
+      "main": [
+        [
+          {
+            "node": "New numbers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Applied companies": {
+      "main": [
+        [
+          {
+            "node": "Split applied",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New numbers": {
+      "main": [
+        [
+          {
+            "node": "New emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New emails": {
+      "main": [
+        [
+          {
+            "node": "Pick companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick companies": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spread sendings": {
+      "main": [
+        [
+          {
+            "node": "Create company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create company": {
+      "main": [
+        [
+          {
+            "node": "Recipient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recipient": {
+      "main": [
+        [
+          {
+            "node": "Write application",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write application": {
+      "main": [
+        [
+          {
+            "node": "Main company",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main company": {
+      "main": [
+        [
+          {
+            "node": "Tailored resume",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send text only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tailored resume": {
+      "main": [
+        [
+          {
+            "node": "Certificate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Certificate": {
+      "main": [
+        [
+          {
+            "node": "Send with attachments",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send with attachments": {
+      "main": [
+        [
+          {
+            "node": "Record application",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send text only": {
+      "main": [
+        [
+          {
+            "node": "Record application",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record application": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report error": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split applied": {
+      "main": [
+        [
+          {
+            "node": "New numbers",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "New emails",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Spread sendings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write application",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Application format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write application",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {}
+}

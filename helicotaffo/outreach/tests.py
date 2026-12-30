@@ -84,3 +84,29 @@ class ApiTests(APITestCase):
 
         self.assertTrue(default.content.startswith(b"%PDF"))
         self.assertEqual(invalid.status_code, 400)
+
+    def test_external_sending_is_recorded_once(self) -> None:
+        self.create_company()
+        url = "/api/companies/0207.725.401"
+        sent = {"title": "Title", "body": "Body"}
+
+        recipient = self.client.get(f"{url}/recipient/")
+        certificate = self.client.get(f"{url}/certificate/")
+        first = self.client.post(f"{url}/record/", sent)
+        second = self.client.post(f"{url}/record/", sent)
+
+        self.assertEqual(recipient.data, {"recipient": "dev@example.com"})
+        self.assertIn("attestation.pdf", certificate["Content-Disposition"])
+        self.assertEqual((first.status_code, second.status_code), (201, 409))
+        self.assertEqual(Application.objects.get().recipient, "dev@example.com")
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_tailored_resume_only_reorders_skills(self) -> None:
+        resume = self.client.get("/api/resumes/").data
+        changes = {"job": "Tester", "about": "Hello", "qualities": "", "skills": resume["skills"]}
+
+        tailored = self.client.post("/api/resumes/tailored/", changes, format="json")
+        invented = self.client.post("/api/resumes/tailored/", {**changes, "skills": ["Cobol"]}, format="json")
+
+        self.assertTrue(tailored.content.startswith(b"%PDF"))
+        self.assertEqual(invented.status_code, 400)

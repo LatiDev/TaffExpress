@@ -29,6 +29,14 @@ Open http://localhost:5679, create your account, then create the Gmail and OpenA
 
 `EmailReceptionProcessing` also needs a Data Table named `replied_threads` with the text columns `threadId`, `messageId` and `response`. Its rows are not part of the workflow import.
 
+`SpontaneousApplications` runs every day at 9am: it mails 10 to 15 companies of BCE not contacted yet, with a title, a body and a resume tailored by Qwen. Before publishing it:
+
+- import the companies of [BCE](bce/README.md) and fill in [`helicotaffo/.env`](helicotaffo/README.md), `LAUNCH_MODE=DEV` mails `DEV_EMAIL` only;
+- use the Gmail account of `PRO_EMAIL`;
+- create a `Header Auth` credential named `Authorization` with the value `Token <token>` and select it in the HelicoTaffo nodes;
+- set `errorEmail` in the `Settings` node;
+- do not run `send_applications` alongside it.
+
 ## Settings (`.env`, optional)
 
 | Variable | Purpose |

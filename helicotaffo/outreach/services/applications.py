@@ -12,6 +12,7 @@ from outreach.services.assets import asset_path, read_asset
 from outreach.services.resume import load_default_resume, render_resume, watermark_pdf
 
 RESUME_FILENAME = "cv.pdf"
+CERTIFICATE_FILENAME = "attestation.pdf"
 MAIL_TITLE = "Candidature spontanée – {job}"
 MAIL_TEMPLATES = {
     Company.Classification.MAIN: "mail-main.txt",
@@ -39,18 +40,42 @@ def compose_body(company: Company) -> str:
     return template.format(fullname=settings.FULLNAME, job=company.job)
 
 
-def build_attachments(company: Company) -> list[tuple[str, bytes]]:
-    if company.classification != Company.Classification.MAIN:
-        return []
+def recipient_for(company: Company) -> str:
+    check_configuration()
 
-    resume = render_resume(load_default_resume())
-    certification = watermark_pdf(
+    return settings.DEV_EMAIL if settings.IS_TEST_MODE else company.email
+
+
+def build_certificate(company: Company) -> bytes:
+    check_configuration()
+
+    return watermark_pdf(
         asset_path(settings.CERTIFICATION_FILE),
         f"from {settings.PRO_EMAIL} to {company.email}",
         28,
     )
 
-    return [(RESUME_FILENAME, resume), ("attestation.pdf", certification)]
+
+def new_application(company: Company, title: str, body: str) -> Application:
+    if company.applications.filter(is_test=settings.IS_TEST_MODE).exists():
+        raise AlreadyApplied()
+
+    return Application(
+        company=company,
+        title=title,
+        body=body,
+        recipient=recipient_for(company),
+        is_test=settings.IS_TEST_MODE,
+    )
+
+
+def build_attachments(company: Company) -> list[tuple[str, bytes]]:
+    if company.classification != Company.Classification.MAIN:
+        return []
+
+    resume = render_resume(load_default_resume())
+
+    return [(RESUME_FILENAME, resume), (CERTIFICATE_FILENAME, build_certificate(company))]
 
 
 def record_application(application: Application, attachments: list[tuple[str, bytes]]) -> None:
@@ -67,18 +92,17 @@ def record_application(application: Application, attachments: list[tuple[str, by
         )
 
 
+def record_sent_application(company: Company, title: str, body: str) -> Application:
+    application = new_application(company, title, body)
+    with transaction.atomic():
+        record_application(application, [])
+
+    return application
+
+
 def apply_to_company(company: Company) -> Application:
     check_configuration()
-    if company.applications.filter(is_test=settings.IS_TEST_MODE).exists():
-        raise AlreadyApplied()
-
-    application = Application(
-        company=company,
-        title=MAIL_TITLE.format(job=settings.JOB),
-        body=compose_body(company),
-        recipient=settings.DEV_EMAIL if settings.IS_TEST_MODE else company.email,
-        is_test=settings.IS_TEST_MODE,
-    )
+    application = new_application(company, MAIL_TITLE.format(job=settings.JOB), compose_body(company))
     attachments = build_attachments(company)
 
     with transaction.atomic():

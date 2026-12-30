@@ -7,6 +7,7 @@ from typing import Any
 
 import jinja2
 import pymupdf
+from rest_framework.exceptions import ValidationError
 
 from outreach.exceptions import MissingConfiguration, ResumeRenderError
 from outreach.serializers import ResumeSerializer
@@ -33,6 +34,14 @@ def load_default_resume() -> dict[str, Any]:
         raise MissingConfiguration(f"Invalid {RESUME_DATA}: {serializer.errors}")
 
     return serializer.validated_data
+
+
+def tailor_resume(changes: dict[str, Any]) -> dict[str, Any]:
+    resume = load_default_resume()
+    if sorted(changes["skills"]) != sorted(resume["skills"]):
+        raise ValidationError({"skills": "Expected the default skills, in any order."})
+
+    return {**resume, **changes}
 
 
 def render_tex(resume: dict[str, Any]) -> str:

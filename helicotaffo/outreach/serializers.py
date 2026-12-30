@@ -23,6 +23,12 @@ class ApplicationSerializer(serializers.ModelSerializer):
         fields = ["id", "company", "title", "body", "recipient", "is_test", "sent_at", "attachments"]
 
 
+class SentApplicationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Application
+        fields = ["title", "body"]
+
+
 class ExperienceSerializer(serializers.Serializer):
     title = serializers.CharField()
     company = serializers.CharField()
@@ -50,3 +56,10 @@ class ResumeSerializer(serializers.Serializer):
     experiences = ExperienceSerializer(many=True)
     trainings = ExperienceSerializer(many=True)
     hobbies = HobbySerializer(many=True)
+
+
+class TailoredResumeSerializer(serializers.Serializer):
+    job = serializers.CharField()
+    about = serializers.CharField()
+    qualities = serializers.CharField(allow_blank=True)
+    skills = serializers.ListField(child=serializers.CharField())

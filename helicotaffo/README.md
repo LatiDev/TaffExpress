@@ -49,9 +49,14 @@ No token needed. From n8n workflows, the base URL is `http://helicotaffo:8000`.
 | `GET /health/` | Status |
 | `/api/companies/` | List, create, update, delete; filter with `?applied=true` or `false` |
 | `POST /api/companies/<number>/apply/` | Send an application to this company |
+| `GET /api/companies/<number>/recipient/` | Address to mail, `DEV_EMAIL` in `DEV` mode |
+| `GET /api/companies/<number>/certificate/` | Watermarked certificate |
+| `POST /api/companies/<number>/record/` | Record an application sent elsewhere, from `title` and `body` |
 | `GET /api/applications/` | Sent applications; filter with `?company=<number>` |
+| `GET /api/resumes/` | Content of `assets/resume.json` |
 | `POST /api/resumes/` | PDF built from `assets/resume.json` |
 | `POST /api/resumes/custom/` | PDF built from the JSON body |
+| `POST /api/resumes/tailored/` | Default resume with a new `job`, `about`, `qualities` and `skills` order |
 
 ## Development
 

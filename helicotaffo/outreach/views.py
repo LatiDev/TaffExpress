@@ -13,9 +13,25 @@ from outreach.serializers import (
     ApplicationSerializer,
     CompanySerializer,
     ResumeSerializer,
+    SentApplicationSerializer,
+    TailoredResumeSerializer,
 )
-from outreach.services.applications import apply_to_company, pending_companies
-from outreach.services.resume import load_default_resume, render_resume
+from outreach.services.applications import (
+    CERTIFICATE_FILENAME,
+    RESUME_FILENAME,
+    apply_to_company,
+    build_certificate,
+    pending_companies,
+    recipient_for,
+    record_sent_application,
+)
+from outreach.services.resume import load_default_resume, render_resume, tailor_resume
+
+
+def pdf_response(content: bytes, filename: str) -> HttpResponse:
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+
+    return HttpResponse(content, content_type="application/pdf", headers=headers)
 
 
 class CompanyViewSet(viewsets.ModelViewSet):
@@ -38,6 +54,22 @@ class CompanyViewSet(viewsets.ModelViewSet):
 
         return Response(ApplicationSerializer(application).data, status=status.HTTP_201_CREATED)
 
+    @action(detail=True)
+    def recipient(self, request: Request, pk: str) -> Response:
+        return Response({"recipient": recipient_for(self.get_object())})
+
+    @action(detail=True)
+    def certificate(self, request: Request, pk: str) -> HttpResponse:
+        return pdf_response(build_certificate(self.get_object()), CERTIFICATE_FILENAME)
+
+    @action(detail=True, methods=["post"])
+    def record(self, request: Request, pk: str) -> Response:
+        serializer = SentApplicationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        application = record_sent_application(self.get_object(), **serializer.validated_data)
+
+        return Response(ApplicationSerializer(application).data, status=status.HTTP_201_CREATED)
+
 
 class ApplicationViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Application.objects.prefetch_related("attachments")
@@ -50,13 +82,15 @@ class ApplicationViewSet(viewsets.ReadOnlyModelViewSet):
         return applications.filter(company_id=company) if company else applications
 
 
-def pdf_response(resume: dict[str, Any]) -> HttpResponse:
-    return HttpResponse(render_resume(resume), content_type="application/pdf")
+def resume_response(resume: dict[str, Any]) -> HttpResponse:
+    return pdf_response(render_resume(resume), RESUME_FILENAME)
 
 
-@api_view(["POST"])
-def create_default_resume(request: Request) -> HttpResponse:
-    return pdf_response(load_default_resume())
+@api_view(["GET", "POST"])
+def default_resume(request: Request) -> HttpResponse:
+    resume = load_default_resume()
+
+    return Response(resume) if request.method == "GET" else resume_response(resume)
 
 
 @api_view(["POST"])
@@ -64,7 +98,15 @@ def create_custom_resume(request: Request) -> HttpResponse:
     serializer = ResumeSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
 
-    return pdf_response(serializer.validated_data)
+    return resume_response(serializer.validated_data)
+
+
+@api_view(["POST"])
+def create_tailored_resume(request: Request) -> HttpResponse:
+    serializer = TailoredResumeSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    return resume_response(tailor_resume(serializer.validated_data))
 
 
 @api_view(["GET"])
