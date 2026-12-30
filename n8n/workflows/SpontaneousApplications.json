@@ -66,9 +66,7 @@
     {
       "parameters": {
         "url": "http://helicotaffo:8000/api/resumes/",
-        "options": {},
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
+        "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -202,9 +200,7 @@
               "completeExpression": "={{ !$response.body.next }}"
             }
           }
-        },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -309,8 +305,6 @@
       "parameters": {
         "url": "http://helicotaffo:8000/api/companies/",
         "options": {},
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "sendBody": true,
         "specifyBody": "json",
@@ -329,9 +323,7 @@
     {
       "parameters": {
         "url": "=http://helicotaffo:8000/api/companies/{{ $('Loop Over Items').item.json.number }}/recipient/",
-        "options": {},
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
+        "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -441,8 +433,6 @@
             }
           }
         },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "sendBody": true,
         "specifyBody": "json",
@@ -468,9 +458,7 @@
               "outputPropertyName": "certificate"
             }
           }
-        },
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth"
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -538,8 +526,6 @@
       "parameters": {
         "url": "=http://helicotaffo:8000/api/companies/{{ $('Loop Over Items').item.json.number }}/record/",
         "options": {},
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "sendBody": true,
         "specifyBody": "json",

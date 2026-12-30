@@ -33,7 +33,6 @@ Open http://localhost:5679, create your account, then create the Gmail and OpenA
 
 - import the companies of [BCE](bce/README.md) and fill in [`helicotaffo/.env`](helicotaffo/README.md), `LAUNCH_MODE=DEV` mails `DEV_EMAIL` only;
 - use the Gmail account of `PRO_EMAIL`;
-- create a `Header Auth` credential named `Authorization` with the value `Token <token>` and select it in the HelicoTaffo nodes;
 - set `errorEmail` in the `Settings` node;
 - do not run `send_applications` alongside it.
 
@@ -43,6 +42,7 @@ Open http://localhost:5679, create your account, then create the Gmail and OpenA
 | --- | --- |
 | `BIND_ADDRESS` | `127.0.0.1` for this machine only, `0.0.0.0` for the network |
 | `N8N_PORT` | Published n8n port |
+| `N8N_URL` | Public n8n URL, used for OAuth redirects and webhooks, `http://localhost:N8N_PORT` by default |
 | `HELICOTAFFO_PORT` | HelicoTaffo port, development only |
 | `BCE_PORT` | BCE port, development only |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | HelicoTaffo database name and credentials, set on the first start only |
