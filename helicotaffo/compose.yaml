@@ -20,8 +20,6 @@ services:
     volumes:
       - ./assets:/app/assets:ro
       - media_data:/app/media
-    ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${HELICOTAFFO_PORT:-8000}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
       interval: 10s
@@ -36,8 +34,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-helicotaffo}
       POSTGRES_USER: ${POSTGRES_USER:-helicotaffo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helicotaffo}
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
 

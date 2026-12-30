@@ -1,0 +1,6 @@
+name: n8n-deploy
+
+include:
+  - path: [bce/compose.yaml, bce/compose.dev.yaml]
+  - path: [helicotaffo/compose.yaml, helicotaffo/compose.dev.yaml]
+  - n8n/compose.yaml

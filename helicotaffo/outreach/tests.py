@@ -3,7 +3,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pymupdf
-from django.contrib.auth.models import User
 from django.core import mail
 from django.test import override_settings
 from rest_framework.test import APITestCase
@@ -42,7 +41,6 @@ class ApiTests(APITestCase):
         )
         overrides.enable()
         self.addCleanup(overrides.disable)
-        self.client.force_authenticate(User.objects.create_user("jane"))
 
     def create_company(self) -> Company:
         return Company.objects.create(
@@ -54,12 +52,6 @@ class ApiTests(APITestCase):
             job="Developer",
             email="jobs@acme.test",
         )
-
-    def test_health_is_public_and_api_is_not(self) -> None:
-        self.client.force_authenticate(None)
-
-        self.assertEqual(self.client.get("/health/").status_code, 200)
-        self.assertEqual(self.client.get("/api/companies/").status_code, 401)
 
     def test_apply_sends_once_to_the_developer_in_test_mode(self) -> None:
         self.create_company()

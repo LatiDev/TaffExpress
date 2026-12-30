@@ -4,7 +4,7 @@ Django service that sends spontaneous applications: a mail built from a template
 
 ## Run
 
-With the whole stack, from the repository root, or alone (with its own database volume) from this folder:
+With the whole stack, from the repository root, or alone (with its own database volume) from this folder. Ports are published only in development, see [the root README](../README.md); alone, use `docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait`.
 
 ```sh
 docker compose up -d --build --wait
@@ -24,8 +24,7 @@ Prefix with `docker compose exec helicotaffo python manage.py`:
 
 | Command | Effect |
 | --- | --- |
-| `createsuperuser` | Account for http://localhost:8000/admin/ |
-| `drf_create_token <username>` | API token |
+| `createsuperuser` | Account for http://localhost:8000/admin/ (development only) |
 | `import_applications assets/applications.csv` | Import the applications sent by the former script |
 | `send_applications [--count N] [--session-time SECONDS]` | Send a session, spread over time |
 
@@ -43,12 +42,11 @@ Put the file in `assets/` and run `import_applications`.
 
 ## API
 
-Send `Authorization: Token <token>`. From n8n workflows, the base URL is `http://helicotaffo:8000`.
+No token needed. From n8n workflows, the base URL is `http://helicotaffo:8000`.
 
 | Endpoint | Result |
 | --- | --- |
-| `GET /health/` | Status, without token |
-| `POST /api/token/` | Token from `username` and `password` |
+| `GET /health/` | Status |
 | `/api/companies/` | List, create, update, delete; filter with `?applied=true` or `false` |
 | `POST /api/companies/<number>/apply/` | Send an application to this company |
 | `GET /api/applications/` | Sent applications; filter with `?company=<number>` |

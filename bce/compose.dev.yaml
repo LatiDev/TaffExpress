@@ -1,0 +1,8 @@
+services:
+  bce-postgres:
+    ports:
+      - "127.0.0.1:${BCE_POSTGRES_PORT:-5434}:5432"
+
+  bce:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${BCE_PORT:-8001}:8000"

@@ -7,8 +7,6 @@ services:
       POSTGRES_DB: ${BCE_DB:-bce}
       POSTGRES_USER: ${BCE_POSTGRES_USER:-bce}
       POSTGRES_PASSWORD: ${BCE_POSTGRES_PASSWORD:-bce}
-    ports:
-      - "127.0.0.1:${BCE_POSTGRES_PORT:-5434}:5432"
     volumes:
       - bce_postgres_data:/var/lib/postgresql
 
@@ -29,8 +27,6 @@ services:
       BCE_DB: ${BCE_DB:-bce}
     volumes:
       - ../helicotaffo/assets:/app/source:ro
-    ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${BCE_PORT:-8001}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
       interval: 10s

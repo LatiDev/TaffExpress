@@ -4,8 +4,7 @@ from django.conf import settings
 from django.db.models import QuerySet
 from django.http import HttpResponse
 from rest_framework import status, viewsets
-from rest_framework.decorators import action, api_view, authentication_classes, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.decorators import action, api_view
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -69,7 +68,5 @@ def create_custom_resume(request: Request) -> HttpResponse:
 
 
 @api_view(["GET"])
-@authentication_classes([])
-@permission_classes([AllowAny])
 def health(request: Request) -> Response:
     return Response({"status": "ok"})

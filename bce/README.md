@@ -4,7 +4,7 @@ Read-only REST API over the companies of `helicotaffo/assets/data.csv`.
 
 ## Run
 
-With the whole stack, from the repository root, or alone (with its own database volume) from this folder:
+With the whole stack, from the repository root, or alone (with its own database volume) from this folder. Ports are published only in development, see [the root README](../README.md); alone, use `docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait`.
 
 ```sh
 docker compose up -d --build --wait
@@ -17,7 +17,7 @@ The import replaces all companies, so run it again after the file changes. Rows 
 
 ## API
 
-No token needed. The base URL is http://localhost:8001, or `http://bce:8000` from n8n workflows.
+No token needed. The base URL is `http://bce:8000` from n8n workflows, and http://localhost:8001 in development.
 
 | Endpoint | Result |
 | --- | --- |

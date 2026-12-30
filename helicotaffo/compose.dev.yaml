@@ -1,0 +1,8 @@
+services:
+  helicotaffo:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HELICOTAFFO_PORT:-8000}:8000"
+
+  postgres:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
